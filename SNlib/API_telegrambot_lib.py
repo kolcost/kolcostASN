@@ -5,17 +5,19 @@ import logging
 from dotenv import load_dotenv
 
 from logger_config import setup_logging
+
 setup_logging()
 
 load_dotenv()
 logger = logging.getLogger(__name__)
 
 
-def media_publish(text, image_url=None):
+def media_publish(text, image_url=None, thread_id=None):  # <-- Добавлен аргумент thread_id
     """
     Отправляет текст или фото с текстом в несколько каналов.
     :param text: Текст сообщения (или подпись к фото).
     :param image_url: (опционально) Публичная ссылка на картинку.
+    :param thread_id: (опционально) ID темы (топика), если нужно писать в конкретную ветку.
     """
     bot_token = os.getenv("TG_BOT_TOKEN", "").strip()
 
@@ -43,6 +45,10 @@ def media_publish(text, image_url=None):
             "parse_mode": "HTML"
         }
         action = "Text"
+
+
+    if thread_id is not None:
+        payload["message_thread_id"] = thread_id
 
 
     for chat_id in chat_ids:
