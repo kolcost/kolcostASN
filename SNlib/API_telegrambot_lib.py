@@ -12,7 +12,7 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 
-def media_publish(text, image_url=None, thread_id=None):  # <-- Добавлен аргумент thread_id
+def media_publish(text, image_url=None, thread_id=None) -> bool:
     """
     Отправляет текст или фото с текстом в несколько каналов.
     :param text: Текст сообщения (или подпись к фото).
@@ -26,7 +26,7 @@ def media_publish(text, image_url=None, thread_id=None):  # <-- Добавлен
 
     if not bot_token or not chat_ids:
         logger.error("Error: Check TG_BOT_TOKEN and TG_CHAT_IDS in .env")
-        return
+        return False
 
     if image_url:
         url = f"https://api.telegram.org/bot{bot_token}/sendPhoto"
@@ -46,11 +46,10 @@ def media_publish(text, image_url=None, thread_id=None):  # <-- Добавлен
         }
         action = "Text"
 
-
     if thread_id is not None:
         payload["message_thread_id"] = thread_id
 
-
+    all_sent = True
     for chat_id in chat_ids:
         payload["chat_id"] = chat_id
 
@@ -60,8 +59,11 @@ def media_publish(text, image_url=None, thread_id=None):  # <-- Добавлен
                 logger.info(f"Sent ({action}) to {chat_id}")
             else:
                 logger.error(f"Failed to send to {chat_id}: {response.text}")
+                all_sent = False
         except Exception as e:
             logger.error(f"Network error for {chat_id}: {e}")
+            all_sent = False
+    return all_sent
 
 
 if __name__ == "__main__":
