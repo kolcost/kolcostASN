@@ -12,10 +12,10 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 
-def media_publish(text, image_url=None, thread_id=None) -> bool:
+def media_publish(caption, image_url=None, thread_id=None) -> bool:
     """
     Отправляет текст или фото с текстом в несколько каналов.
-    :param text: Текст сообщения (или подпись к фото).
+    :param caption: Текст сообщения (или подпись к фото).
     :param image_url: (опционально) Публичная ссылка на картинку.
     :param thread_id: (опционально) ID темы (топика), если нужно писать в конкретную ветку.
     """
@@ -33,7 +33,7 @@ def media_publish(text, image_url=None, thread_id=None) -> bool:
         payload = {
             "chat_id": chat_ids[0],
             "photo": image_url,
-            "caption": text,
+            "caption": caption,
             "parse_mode": "HTML"
         }
         action = "Photo+Text"
@@ -41,7 +41,7 @@ def media_publish(text, image_url=None, thread_id=None) -> bool:
         url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
         payload = {
             "chat_id": chat_ids[0],
-            "text": text,
+            "text": caption,
             "parse_mode": "HTML"
         }
         action = "Text"
